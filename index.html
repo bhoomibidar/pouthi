@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidar · Revenue Complaint Tool</title>
+    <!-- Bootstrap + Icons + Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style id="theme-style">
+        /* Light theme (default) */
+        :root {
+            --bg-gradient: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+            --header-bg: rgba(255,255,255,0.85);
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --panel-bg: #ffffff;
+            --hover-bg: #e6f0ff;
+            --shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            --input-bg: #ffffff;
+            --badge-bg: #ffd700;
+            --badge-text: #1e3c72;
+        }
+
+        /* Dark theme */
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            --header-bg: rgba(15,23,42,0.9);
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+            --panel-bg: #1e293b;
+            --hover-bg: #2d3a4f;
+            --shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+            --input-bg: #0f172a;
+            --badge-bg: #fbbf24;
+            --badge-text: #0f172a;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            scroll-behavior: smooth;
+            transition: background 0.3s ease;
+            color: var(--text-primary);
+        }
+        .dashboard { max-width:1600px; margin:0 auto; }
+
+        /* floating action buttons */
+        .float-actions {
+            position: fixed; bottom:30px; right:30px;
+            display: flex; flex-direction: column; gap:12px; z-index:1000;
+        }
+        .float-btn {
+            width:55px; height:55px; border-radius:30px; background:var(--card-bg);
+            border:2px solid var(--border-color); box-shadow:0 10px 25px rgba(0,0,0,0.2);
+            font-size:1.6rem; color:var(--text-primary); display:flex; align-items:center;
+            justify-content:center; transition:0.2s; cursor:pointer;
+        }
+        .float-btn:hover {
+            transform:scale(1.1); border-color:#ffd700;
+            background:var(--badge-bg); color:var(--badge-text);
+        }
+
+        /* header with logo, stats, search and theme toggle */
+        .header-glass {
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 25px 35px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .logo-icon {
+            width: 70px; height:70px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #ffd700;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .logo-icon:hover { transform: rotate(5deg) scale(1.05); }
+        .logo-text h2 {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin:0;
+            font-size: 1.8rem;
+        }
+        .logo-text p {
+            margin:0; color: var(--text-secondary); font-weight:500;
+        }
+        .stats-row {
+            display: flex;
+            gap: 25px;
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border-color);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fbbf24;
+            line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        /* search bar */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border-radius: 60px;
+            padding: 5px 5px 5px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            min-width: 300px;
+            border: 1px solid var(--border-color);
+        }
+        .search-wrapper i {
+            color: var(--text-secondary);
+            font-size: 1.3rem;
+        }
+        .search-wrapper input {
+            border: none;
+            padding: 12px 10px;
+            font-size: 1rem;
+            width: 100%;
+            background: transparent;
+            outline: none;
+            color: var(--text-primary);
+        }
+        .search-wrapper input::placeholder {
+            color: var(--text-secondary);
+        }
+        .search-wrapper button {
+            background: #1e3c72;
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .search-wrapper button:hover {
+            background: #2a5298;
+        }
+        .clear-search {
+            cursor: pointer;
+            padding: 0 8px;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+        .clear-search:hover {
+            color: #ef4444;
+        }
+
+        /* theme toggle button */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            transition: 0.2s;
+        }
+        .theme-toggle:hover {
+            border-color: #fbbf24;
+            transform: rotate(30deg);
+        }
+
+        /* search results panel */
+        .search-results-panel {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+        .search-results-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-results-title h3 {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .result-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .result-card:hover {
+            background: var(--hover-bg);
+            border-color: #1e3c72;
+            transform: translateY(-3px);
+        }
+        .result-district {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .result-district span {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .result-path {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        .result-code {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        /* taluk grid */
+        .taluk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+        .taluk-card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .taluk-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left:0; width:100%; height:5px;
+            background: linear-gradient(90deg, #ffd700, #fbbf24);
+            transform: scaleX(0); transition: 0.3s;
+        }
+        .taluk-card:hover::after { transform: scaleX(1); }
+        .taluk-card:hover {
+            transform: translateY(-8px);
+            border-color: #ffd700;
+            box-shadow: 0 30px 40px -15px rgba(0,0,0,0.3);
+        }
+        .taluk-card.active {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-color: #ffd700;
+        }
+        .taluk-card.active .taluk-icon { background: rgba(255,255,255,0.2); color: #ffd700; }
+        .taluk-icon {
+            width: 60px; height:60px;
+            background: var(--panel-bg);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2rem; color: #1e3c72;
+            transition: 0.2s;
+        }
+        .taluk-name {
+            font-weight: 700; font-size:1.1rem; margin-bottom:4px;
+            color: var(--text-primary);
+        }
+        .taluk-card.active .taluk-name { color: white; }
+        .taluk-code-badge {
+            background: var(--badge-bg); color: var(--badge-text); padding:4px 12px;
+            border-radius:30px; font-size:0.8rem; font-weight:600; display:inline-block;
+        }
+
+        /* main row */
+        .main-row {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .panel {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        .panel-title i { color: #fbbf24; }
+        .hobli-list, .village-list {
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .hobli-item {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .hobli-item:hover {
+            background: var(--hover-bg);
+            transform: translateX(5px);
+            border-color: #2a5298;
+        }
+        .hobli-item.active {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-color: #ffd700;
+        }
+        .hobli-name i { color: #fbbf24; margin-right:8px; }
+        .badge-count {
+            background: var(--badge-bg); color: var(--badge-text); padding:4px 12px;
+            border-radius:40px; font-weight:700; font-size:0.8rem;
+        }
+        .village-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+        }
+        .village-item {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .village-item:hover {
+            background: var(--hover-bg);
+            border-color: #2a5298;
+            transform: translateY(-3px);
+        }
+        .village-item.selected {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-color: #ffd700;
+        }
+        .village-name { font-weight:600; display:flex; align-items:center; gap:5px; color: var(--text-primary); }
+        .selected .village-name { color: white; }
+        .village-code {
+            font-size:0.8rem;
+            background: var(--border-color);
+            color: var(--text-primary);
+            padding:3px 10px;
+            border-radius:30px;
+            margin-top:8px;
+            align-self:flex-start;
+        }
+        .selected .village-code { background: var(--badge-bg); color: var(--badge-text); }
+
+        /* selection bar */
+        .selection-bar {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-radius: 60px;
+            padding: 16px 28px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 25px;
+            box-shadow: var(--shadow);
+        }
+        .selection-item {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size:0.95rem;
+            backdrop-filter: blur(5px);
+        }
+        .selection-item span { font-weight:700; color:#ffd700; }
+
+        /* form */
+        .form-container {
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border:1px solid var(--border-color);
+        }
+        .form-title {
+            display: flex;
+            align-items: center;
+            gap:18px;
+            margin-bottom:35px;
+        }
+        .form-title i {
+            background: #1e3c72; color:#ffd700; padding:18px; border-radius:22px; font-size:2rem;
+        }
+        .form-title h2 { font-weight:700; color: var(--text-primary); }
+        .form-title p { color: var(--text-secondary); }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom:25px;
+        }
+        .form-group { margin-bottom:8px; }
+        .form-label {
+            font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:6px; color: var(--text-primary);
+        }
+        .required:after { content:"*"; color:#ef4444; margin-left:5px; }
+        .form-control, .form-select {
+            background: var(--input-bg);
+            border:2px solid var(--border-color); border-radius:18px; padding:14px 18px; font-size:1rem;
+            transition:0.2s; width:100%;
+            color: var(--text-primary);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color:#2a5298; box-shadow:0 0 0 4px rgba(42,82,152,0.15); outline:none;
+        }
+        .form-control.is-valid { border-color:#10b981; }
+        .form-control.is-invalid { border-color:#ef4444; }
+        .mobile-wrapper { position:relative; }
+        .mobile-prefix {
+            position:absolute; left:18px; top:50%; transform:translateY(-50%);
+            color: var(--text-secondary); font-weight:500;
+        }
+        .mobile-input { padding-left:65px !important; }
+        .hint-text {
+            font-size:0.85rem; margin-top:6px; display:flex; align-items:center; gap:5px;
+            color: var(--text-secondary);
+        }
+        .hint-text.valid { color:#10b981; }
+        .hint-text.invalid { color:#ef4444; }
+        .readonly-field { background: var(--panel-bg); cursor:not-allowed; color: var(--text-secondary); }
+        .form-actions {
+            display: flex; gap:15px; justify-content:flex-end; margin-top:30px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color:white; border:none; padding:14px 38px; border-radius:40px;
+            font-weight:600; display:flex; align-items:center; gap:8px; transition:0.2s;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform:translateY(-3px); box-shadow:0 15px 25px -8px #1e3c72;
+        }
+        .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+        .btn-secondary {
+            background:var(--panel-bg); color:var(--text-primary); border:2px solid var(--border-color); padding:14px 38px; border-radius:40px;
+            font-weight:600; transition:0.2s;
+        }
+        .btn-secondary:hover { background:var(--hover-bg); }
+        .welcome-panel {
+            text-align:center; padding:60px; background:var(--card-bg); border-radius:50px;
+            box-shadow:var(--shadow);
+        }
+        .welcome-icon {
+            width:120px; height:120px; background:var(--panel-bg); border-radius:40px;
+            display:flex; align-items:center; justify-content:center; margin:0 auto 25px;
+            font-size:4rem; color:#fbbf24;
+        }
+        .welcome-panel h3 { color: var(--text-primary); }
+        .welcome-panel p { color: var(--text-secondary); }
+
+        /* toast & loading (unchanged) */
+        .toast-container {
+            position: fixed; top:25px; right:25px; z-index:9999;
+        }
+        .toast-msg {
+            background:var(--card-bg); border-left:5px solid #10b981; border-radius:18px;
+            padding:16px 24px; margin-bottom:12px; box-shadow:0 10px 30px rgba(0,0,0,0.15);
+            display:flex; align-items:center; gap:12px; animation:slideIn 0.3s;
+            color: var(--text-primary);
+        }
+        .toast-msg.error { border-left-color:#ef4444; }
+        @keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+        .loading-overlay {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); display:none;
+            justify-content:center; align-items:center; z-index:10000;
+        }
+        .loading-card {
+            background:var(--card-bg); padding:40px; border-radius:50px; text-align:center;
+        }
+        .spinner {
+            width:60px; height:60px; border:5px solid var(--border-color); border-top-color:#2a5298;
+            border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 20px;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- floating buttons -->
+        <div class="float-actions">
+            <button class="float-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="UP"><i class="bi bi-arrow-up"></i></button>
+            <button class="float-btn" onclick="clearAll()" title="Home / Clear all"><i class="bi bi-house-door"></i></button>
+        </div>
+
+        <!-- header with logo, stats, search and theme toggle -->
+        <div class="header-glass">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="bi bi-building"></i></div>
+                <div class="logo-text">
+                    <h2>Revenue Department</h2>
+                    <p>DC Office Bidar | Complaint Tool</p>
+                </div>
+            </div>
+            <div class="stats-row">
+                <div class="stat-item"><div class="stat-number" id="statTaluks">8</div><div class="stat-label">Taluks</div></div>
+                <div class="stat-item"><div class="stat-number" id="statHoblis">30</div><div class="stat-label">Hoblis</div></div>
+                <div class="stat-item"><div class="stat-number" id="statVillages">657</div><div class="stat-label">Villages</div></div>
+                <div class="stat-item"><div class="stat-number">24/7</div><div class="stat-label">Support</div></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="search-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search village...">
+                    <span class="clear-search" onclick="clearSearchInput()"><i class="bi bi-x-circle"></i></span>
+                    <button onclick="performSearch()">Search</button>
+                </div>
+                <div class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                    <i class="bi bi-sun-fill" id="themeIcon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- search results panel -->
+        <div class="search-results-panel" id="searchResultsPanel">
+            <div class="search-results-title">
+                <h3><i class="bi bi-grid-3x3-gap-fill me-2"></i>Search Results</h3>
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeSearch()">Close</button>
+            </div>
+            <div class="results-grid" id="searchResultsGrid"></div>
+        </div>
+
+        <!-- taluk grid -->
+        <div class="taluk-grid" id="talukGrid"></div>
+
+        <!-- main row: hoblis & villages -->
+        <div class="main-row">
+            <div class="panel" id="hobliPanel" style="display: none;">
+                <div class="panel-title"><i class="bi bi-diagram-3"></i> Hoblis <span id="activeTalukName" class="ms-auto small fw-normal"></span></div>
+                <div class="hobli-list" id="hobliList"></div>
+            </div>
+            <div class="panel" id="villagePanel" style="display: none;">
+                <div class="panel-title"><i class="bi bi-tree"></i> Villages <span id="activeHobliName" class="ms-auto small fw-normal"></span></div>
+                <div class="village-list" id="villageList"></div>
+            </div>
+        </div>
+
+        <!-- welcome panel -->
+        <div class="welcome-panel" id="welcomePanel">
+            <div class="welcome-icon"><i class="bi bi-hand-index-thumb"></i></div>
+            <h3 class="fw-bold">Select a Taluk to Begin</h3>
+            <p class="text-muted">Choose taluk → hobli → village, or use the search above</p>
+        </div>
+
+        <!-- selection bar (appears after village selection) -->
+        <div class="selection-bar" id="selectionBar" style="display: none;">
+            <div class="selection-item"><i class="bi bi-building"></i> Taluk: <span id="selTaluk"></span></div>
+            <div class="selection-item"><i class="bi bi-diagram-3"></i> Hobli: <span id="selHobli"></span></div>
+            <div class="selection-item"><i class="bi bi-tree"></i> Village: <span id="selVillage"></span></div>
+            <div class="selection-item"><i class="bi bi-qr-code"></i> Code: <span id="selVillageCode"></span></div>
+        </div>
+
+        <!-- complaint form -->
+        <div class="form-container" id="formSection" style="display: none;">
+            <div class="form-title">
+                <i class="bi bi-file-text"></i>
+                <div><h2>File Revenue Complaint</h2><p class="text-muted">All fields with * are required</p></div>
+            </div>
+            <form id="complaintForm">
+                <!-- hidden fields for codes -->
+                <input type="hidden" id="talukName" name="talukName">
+                <input type="hidden" id="talukCode" name="talukCode">
+                <input type="hidden" id="hobliName" name="hobliName">
+                <input type="hidden" id="hobliCode" name="hobliCode">
+                <input type="hidden" id="villageName" name="villageName">
+                <input type="hidden" id="villageCode" name="villageCode">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-person-badge"></i> Village Accountant Name</label>
+                        <input type="text" class="form-control" id="vaoName" placeholder="Full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-phone"></i> Mobile Number</label>
+                        <div class="mobile-wrapper">
+                            <span class="mobile-prefix">+91</span>
+                            <input type="tel" class="form-control mobile-input" id="vaoMobile" placeholder="9876543210" maxlength="10" required>
+                        </div>
+                        <div class="hint-text" id="mobileHint"><i class="bi bi-info-circle"></i> 10 digits, start with 6-9</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-exclamation-triangle"></i> Complaint Type</label>
+                        <select class="form-select" id="complaintType" required>
+                            <option value="">Select</option>
+                            <option value="E-Pouthi">📄 E-Pouthi</option>
+                            <!-- <option value="Form 1">📋 Form 1</option>
+                            <option value="Form 2">📋 Form 2</option>
+                            <option value="Form 3">📋 Form 3</option>
+                            <option value="Form 4">📋 Form 4</option>
+                            <option value="Form 5">📋 Form 5</option>
+                            <option value="Aadhar Seeding">🆔 Aadhar Seeding</option>
+                            <option value="Others">⚡ Others</option> -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-upc-scan"></i> Application No.</label>
+                        <input type="text" class="form-control" id="applicationNo" placeholder="Enter number" required>
+                        <div class="hint-text" id="appNoHint"><i class="bi bi-info-circle"></i> For E-Pouthi: 19 digits</div>
+                    </div>
+                </div>
+
+                <!-- New row for Owner Name and Status -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-person"></i> Owner Name</label>
+                        <input type="text" class="form-control" id="ownerName" placeholder="Land owner name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-flag"></i> Status</label>
+                        <select class="form-select" id="status" required>
+                            <option value="">Select status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required"><i class="bi bi-map"></i> Survey Number</label>
+                        <input type="text" class="form-control" id="surveyNo" placeholder="e.g., 123/A" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-qr-code"></i> Village Code</label>
+                        <input type="text" class="form-control readonly-field" id="displayVillageCode" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label"><i class="bi bi-chat"></i> Additional Remarks</label>
+                    <textarea class="form-control" id="remarks" rows="3" placeholder="Any details"></textarea>
+                    <small class="text-muted" id="charCount">0/500</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="resetFormFields()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+                    <button type="submit" class="btn-primary" id="submitBtn" disabled><i class="bi bi-send"></i> Submit Complaint</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <h5>Processing...</h5>
+            <p class="text-muted">Please wait</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // ==================== MASTER DATA (village names only) ====================
+        const rawData = {
+            "BASAVAKALYAN (1)": {
+                code: "01",
+                hoblis: {
+                    "BASAVAKALYANA (1)": {
+                        code: "01",
+                        villages: [
+                            "BASAVAKALYANA", "YADALAPURA", "SHIVAPURA", "TRIPURANKA", "TALABOGA", "PRATAPURA",
+                            "MORAKHANDI", "GOWRA", "JANAPURA", "GOKULA", "KITTA", "DHANNURA K", "KHANDALA",
+                            "KHANAPURA K", "NEELAKANTA", "LAHESHVARA", "NARAYANAPURA", "BETABALAKUNDA"
+                        ]
+                    },
+                    "MANTALA (2)": {
+                        code: "02",
+                        villages: [
+                            "MANTALA", "ILYALA", "GUNDURA", "ALAGUDA", "VATTARAGA", "HIPPARAGA GHATA",
+                            "HONNALLI", "CHITTA KALLADEVA", "URKI", "MANNALLI", "KAMALELUDI", "ATALAPURA",
+                            "SASTAPURA", "HANDRIYALA RU", "JAJANAMUGALI", "GHOTALA", "RAMATIRTHAKH", "UMAPURA",
+                            "HALLI", "CHANDAKAPURA", "MIRJAPURA"
+                        ]
+                    },
+                    "RAJESHVARA (3)": {
+                        code: "03",
+                        villages: [
+                            "RAJESHVARA", "RAJOLA", "ISLAMPURA", "HANDRALAKE", "LINGADALLI", "NEERAGUDI",
+                            "KOWDIYALA S", "ROLA", "KOWDIYALARU", "KHERDABH", "SADALAPURA", "DHANNURARU",
+                            "PANDARAGERA", "YARANDI", "MANGALURA", "YARABAGA", "TADOLA", "GHOGGA"
+                        ]
+                    },
+                    "MUDABI (4)": {
+                        code: "04",
+                        villages: [
+                            "MUDABI", "KHANAPURA BH", "BAGADHURI", "HATYALA", "HARAKUDA", "SARAJAVALAGA",
+                            "JANAVADA", "HIPPARAGA BH", "MAISALAGA", "KALAKHORA", "HIRANAGANVA", "SUNGATANA",
+                            "EKALURA", "GADALEGANVA BH", "YALAVANTI", "KHERDA KH", "CHIKANAGANVA", "SIRAGAPURA",
+                            "KINNI", "YADALAGUNDI", "SAIDAPURA", "HAMUNAGARA"
+                        ]
+                    },
+                    "KOHINURA (5)": {
+                        code: "05",
+                        villages: [
+                            "KOHINURA", "LADAVANTI", "EKKAMBA", "DHAMURI", "UJALAMBA", "CHITTAKOTA",
+                            "BHAKANALA", "BETAGERA", "GADALEGANVA", "SIRAGURA", "RAMATIRTHAD", "GILIGILI",
+                            "HATTARAGA S", "CHITTAKOTAK", "BHOSAGA", "MANAKHEDA", "ATTURA", "SIRURI"
+                        ]
+                    }
+                }
+            },
+            "BHALKI (2)": {
+                code: "02",
+                hoblis: {
+                    "BHALKI (1)": {
+                        code: "01",
+                        villages: [
+                            "BHALKI", "BAJULAGA", "KORURA", "KARADIYALA", "KADALABADA", "GUBYALA",
+                            "DHARAJAVADI", "TALAVADA KH", "SAIDAPURAVADI", "JOLADABAKA", "SIDDESHVARA",
+                            "MARURA", "CHIKALACHANDA", "KUNTESHIRSHI", "MADAKATTI", "KALAVADI", "HARANALA",
+                            "DADAGI", "RAMATIRTHAVADI", "EKALASAPURAVADI", "GORACHINCHOLI", "NIDEBAN",
+                            "ANANDAVADI", "KOTAGERA", "KOTAGYALAVADI", "GANESHAPURAVADI"
+                        ]
+                    },
+                    "SAYAGANVA (2)": {
+                        code: "02",
+                        villages: [
+                            "SAYAGANVA", "KHUDAVANDAPURA", "INCHURA", "KESARA JAVALAGA", "SHREEMALI",
+                            "JAMAKHANDI", "VANJARAKHEDA", "KONGALI", "RU GOWNDAGANVA", "KUNTEGANVA", "LADA",
+                            "HALASI L", "JEERAGYALA", "VAGALAGANVA", "GUNJARAGA", "ATTARAGA", "ALAVAYI",
+                            "NARADASANGAMA", "MEHAKARA", "MANIKESHVARA", "TUGANVA H", "BOLEGANVA", "ELAMAVADI"
+                        ]
+                    },
+                    "NITTURABH (3)": {
+                        code: "03",
+                        villages: [
+                            "NITTURA BH", "AMBESANGAVI", "HAJANALA", "GORANALA", "BEERIKH", "NAGARALA",
+                            "MURALA", "KUDLI", "HUPALA", "KERURA", "AHMADABADA", "JAINAPURA", "BALURA",
+                            "KOTAGYALA", "CHANDAPURA", "KHASHAMAPURA", "DONGARAGI", "VALASANGA", "SIDDAPURA VADI"
+                        ]
+                    },
+                    "KHATAKA CHINCHULI (4)": {
+                        code: "04",
+                        villages: [
+                            "KHATAKA CHINCHOLI", "UCHYA", "BYALAHALLI W", "VARAVATTI", "DAVARAGANVA",
+                            "TUGANVACH", "NELVADA", "MORAMBI", "HONNALLI", "HALAGORTA", "CHALAKAPURA",
+                            "NAVADAGI", "KAPALAPURA", "MAVINAHALLI", "ENAKURA", "BARADAPURA", "KURABA KHELAGI",
+                            "MASHIMADU", "CHITTA", "SIKINDRABADA VADI"
+                        ]
+                    },
+                    "LAKHANAGANVA (5)": {
+                        code: "05",
+                        villages: [
+                            "LAKHANAGANVA", "ALANDI", "KALASADALA", "HACHCHIKAMATA", "DONAGAPURA", "KAKANALA",
+                            "METIMELAKUNDA", "BHATAMBRA", "BEERIBH", "HUNAJIA", "LANJAVADA", "BHATASANGAVI",
+                            "SHIVANI", "TALAVADAM", "TELAGANVA", "SOMAPURA", "ATANURA", "KALASARATUGANVA",
+                            "JAYAGANVA", "TAMAGYALA", "SHAMASHERAPURA", "METIMELAKUNDA VADI", "KASARATUGANVA VADI"
+                        ]
+                    },
+                    "HALABARGA (6)": {
+                        code: "06",
+                        villages: [
+                            "HALABARGA", "KANAJI", "TEGAMPURA", "HALAHIPPARAGA", "KOSAMA", "NAGURAKE",
+                            "ALIYABADA", "TARANALLI", "HUNAJEE K", "GODIHIPPARGA", "DHANNURAH", "KONAMELAKUNDA",
+                            "KHANAPURA", "RUDANURA", "MALACHAPURA", "JANTI", "NELAGI", "BYALAHALLIKH",
+                            "KAMALAPURA", "NIRAMANAHALLI", "SEVANAGARA", "HALAHALLI K"
+                        ]
+                    }
+                }
+            },
+            "AURAD (3)": {
+                code: "03",
+                hoblis: {
+                    "OWRADABI (1)": {
+                        code: "01",
+                        villages: [
+                            "OWRADABI", "MAMADAPURA", "NARAYANAPURA", "GANESHAPURE", "ALLAPURA", "NARASINHAPURA",
+                            "EKALARA", "TULAJAPURA", "BORALA", "BADALAGANVA", "DUDUKANALA", "VANAMARAPALLI",
+                            "MUNGANALA", "KAPPIKERI", "HASSIKERI", "KHANDIKERI", "HULLYALA", "EKAMBA",
+                            "JAMALAPURA", "KOLLURA", "JONNIKERI", "MAHADONAGANVA", "TEGAMPURA", "GOWNDAGANVA",
+                            "BONTI", "HANGARAGABI", "HOKRANA", "KHERDABI", "KARAKYALA", "DONGARAGAVA",
+                            "BANDARA KUMATA", "LINGI", "BAVALAGANVA", "SAVARAGANVA"
+                        ]
+                    },
+                    "CHINTAKI (2)": {
+                        code: "02",
+                        villages: [
+                            "CHINTAKI", "BELDALA", "JOJANA", "NAGURAN", "LINGADALSHIKH", "KARANJIBI",
+                            "KARANJIKE", "MANURAKE", "RAYAPALLI", "NAGANAPALLI", "LINGADALLI J", "SUNDALA",
+                            "KHASEMPURAA", "UJANI", "SUNKANALA", "GUDAPALLI", "NAGAMARAPALLI", "NANDYALA",
+                            "JAKANALA", "ITAGYALA", "ENAGUNDA", "MEDAPALLI", "NAGUREM", "CHIKLIJE", "BARADAPURA"
+                        ]
+                    },
+                    "SANTAPURA (3)": {
+                        code: "03",
+                        villages: [
+                            "SANTAPURA", "JIRGABI", "JEERGAKE", "JAMBAGI", "MAHARAJAVADI", "SHEMBELLI",
+                            "CHATANALA", "GADIKUSANURA", "PASHAPURA", "BALURAJE", "KOWTABI", "KOWTAKE",
+                            "BELUREN", "VALLEPURA", "ALURAKE", "SORALLI", "KOWDAGANVA", "ALURABI", "MUSTAPURA",
+                            "BORGIJE", "KANDAGULA", "KHANAPURA", "VADAGANVAD", "KHASEMPURA B", "RAKSHSHALA K",
+                            "MASKALA", "NAGURA B", "BELAKONI CHOWDARI", "RAKSHYALA B", "DUPATAMAHAGANVA",
+                            "MANIGEMPURA", "LADHA", "BACHEPALLI", "BABALI", "HEDAGAPURA", "NITDORA K"
+                        ]
+                    },
+                    "TANAKUSANURA (4)": {
+                        code: "04",
+                        villages: [
+                            "RAKSHSHALA K", "MASKALA", "NAGURA B", "BELAKONI CHOWDARI", "RAKSHYALA B",
+                            "DUPATAMAHAGANVA", "MANIGEMPURA", "LADHA", "BACHEPALLI", "BABALI", "HEDAGAPURA",
+                            "NITDORA K"
+                        ]
+                    },
+                    "DABAKA (6)": {
+                        code: "06",
+                        villages: [
+                            "BONTI", "HANGARAGABI", "HOKRANA", "KHERDABI", "KARAKYALA", "DONGARAGAVA",
+                            "BANDARA KUMATA", "LINGI", "BAVALAGANVA", "SAVARAGANVA"
+                        ]
+                    }
+                }
+            },
+            "BIDAR (4)": {
+                code: "04",
+                hoblis: {
+                    "BEEDARA UTTARA (1)": {
+                        code: "01",
+                        villages: [
+                            "CHILLARGI", "CHIMAKODA", "KHAJAPURA", "BASANTAPURA", "KANGATI", "FATTEPURACH",
+                            "KAPALAPURAJH", "JAMPADA", "AMADALAPADA", "ALAMASAPURA", "RASULABADA", "MALEGANVA",
+                            "NANDAGANVA", "MIRAJAPURAKH", "GADAGI", "HAMILAPURA", "CHIKKAPETA", "NAVADAGERI",
+                            "GUMMA", "SHAMARAJAPURA", "SOLAPURA", "SIPPALAGERA", "MAMANAKERI", "KABEERAVADA",
+                            "TAJALAPURA", "ODAVADA", "ALIYABADA", "IMAMABADA", "FATTEPURAJH", "SHERIHUSENI",
+                            "BAVAPURA", "DATTANAKERI", "ALANKERI", "KHILLARKA", "SULTANAPURAKH", "BAGE KARANJA"
+                        ]
+                    },
+                    "BEEDARADAKSHINA (2)": {
+                        code: "02",
+                        villages: [
+                            "ASHTURA", "MIRAJAPURAT", "MALKAPURA", "SULTANAPURAJH", "HALADAKERI KH", "MAILURA",
+                            "KUMBARAVADA", "AMALAPURA", "GORANALLI BH", "CHITTA", "GUNNALLI", "SHAHAPURA",
+                            "HALADAKERI JH", "BRAHMAPURA", "BAGEHAMAMA", "SHERICHAMPA", "GULLARAHAVEELI",
+                            "JANGALAKOYI", "BAGEIBRAHIMA", "MAILATEGAIRABI", "BAGE-KHARIDI", "MAILATEGORANALLI",
+                            "BAGE-SHAHI", "BAGEGORANALLI"
+                        ]
+                    },
+                    "MANNALLI (3)": {
+                        code: "03",
+                        villages: [
+                            "MANNALLI", "HOKRANABH", "HOKRANAKH", "NAGORA", "GHODEPALLI", "BUDHERA",
+                            "T MIRJAPURA", "CHINTALAGERA", "DHARMAPURA", "GOWSAPURA", "YAKATAPURA", "SATOLI",
+                            "BARURA", "RAJAGIRA", "SINDHOLA", "REKULAGI", "TADAPALLI", "BAMBALAGI", "MARAKUNDA",
+                            "BHANGURA", "MUGADALA", "BAPURA"
+                        ]
+                    },
+                    "BAGADALA (4)": {
+                        code: "04",
+                        villages: [
+                            "BAGADALA", "OWRADES", "SIRASI A", "HONNADDI", "SHEKHAPURA", "PATARAPALLI",
+                            "BHAIRANALLI CH", "KHASHEMPURACH", "BAVAGI", "NELAVADA", "KHASHEMPURAP",
+                            "MALIKA MEERJAPURA", "MANDAKANALLI", "KANGANAKOTA", "KADAVADA", "SHEMASHANAGARA",
+                            "CHATNALLI", "BARIDABADA", "SANGOLAGI", "RANJOLA KHENI", "NIDAVANCHA", "SIRAKATANALLI",
+                            "HOCHAKANALLI", "HAJJARAGI"
+                        ]
+                    },
+                    "KAMATANA (5)": {
+                        code: "05",
+                        villages: [
+                            "KAMATANA", "SIKINDRAPURA", "KHADARANAGARA", "BAKACHOWDI", "NIJAMAPURA",
+                            "BELLURA", "JAMISTANAPURA", "YADLAPURA", "KUTTABADA", "AYASAPURA", "NOWBADA",
+                            "CHONDI", "CHOWLI", "KOLARAKE", "CHIDRI", "KOLARABI", "ANADURA", "KAPALAPURAA",
+                            "ATIVALA", "HONNIKERI"
+                        ]
+                    },
+                    "JANAVADA (6)": {
+                        code: "06",
+                        villages: [
+                            "JANAVADA", "KHANAJAMALAPURA", "ALIYAMBARA", "MAMADAPURA", "YARANALLIPI",
+                            "YARANALLIDI", "BAMPALLI", "ISLAMPURA", "MARAKHALA", "BENAKANALLI", "DADDAPURA",
+                            "SHREEMANDALA", "NEMATABADA", "NAVALASAPURA", "CHAMBOLA", "HIPPALAGANVA", "KANNALLI",
+                            "ALLAPURA", "RAJANALA", "SIDDAPURA", "SANGAVI", "VILASAPURA", "BHAIRANALLIDI",
+                            "GUMATAPURA", "IMAMAPURA"
+                        ]
+                    }
+                }
+            },
+            "HUMNABAD (5)": {
+                code: "05",
+                hoblis: {
+                    "HUMANABADA (1)": {
+                        code: "01",
+                        villages: [
+                            "HUMANABADA", "DHUMMANASURA", "HUDAGI", "GADAVANTI", "MANIKANAGARA", "MOLAKERA",
+                            "HANAKUNI", "BORAMPALLI", "KAPPARAGANVA", "NANDAGANVA", "HALLIKHEDAKE", "MUSTAPURA",
+                            "CHITAKOTA", "KALLURA", "KATALLI", "SINDHANAKERA"
+                        ]
+                    },
+                    "HALLILIKHEDABI (2)": {
+                        code: "02",
+                        villages: [
+                            "HALLILIKHEDABI", "SINDABANDAGI", "ATIVALA", "NAMADAPURA", "BENACHINCHOLI",
+                            "KABEERABADA", "MADARAGANVA", "MALKAPURA VADI", "DAKULAGI", "AMIRABADA", "ALLURA",
+                            "BOTAGI", "MARAKHALA", "HILALAPURA", "SHAKKARAGANJA", "SITALAGERA", "NIMBURA"
+                        ]
+                    },
+                    "DUBALAGUNDI (3)": {
+                        code: "03",
+                        villages: [
+                            "DUBALAGUNDI", "GHODAVADI", "GHATABORALA", "HUNASAGERA", "KANAKATTA", "HUNASANALA",
+                            "SEDOLA", "JALASINGI", "KUMARA CHINCHOLI", "HANDIKERA", "VARAVATTIKE", "OTAGI",
+                            "SULTANABADA", "CHEENAKERA", "MUGANURA", "CHANDANAHALLI", "SONAKERA"
+                        ]
+                    }
+                }
+            },
+            "CHITAGUPPA (6)": {
+                code: "06",
+                hoblis: {
+                    "CHITAGUPPA (4)": {
+                        code: "04",
+                        villages: [
+                            "CHITAGUPPA", "MUSTARI", "GURUDALA", "KODAMBALA", "BELAKERA", "VALAKHINDI",
+                            "RAMAPURA", "TALAMADAGI", "HIPPARGA", "MUDANALA", "ITAGA", "SHAMATABADA",
+                            "KANDAGOLA", "VADDANAKERA", "MADAGOLA", "BHASKARA NAGARA"
+                        ]
+                    },
+                    "NIRNA (5)": {
+                        code: "05",
+                        villages: [
+                            "NIRNA", "MADARAGI", "BHADRAPURA", "BASHEERAPURA", "DEVAGEERI", "MUTTANGI",
+                            "ALIPURA", "UDABALA", "BANNALLI", "MANGALAGI", "NAGANAKERA"
+                        ]
+                    },
+                    "BEMALAKHEDA (6)": {
+                        code: "06",
+                        villages: [
+                            "BEMALAKHEDA", "UDAMANALLI", "POLAKAPALLI", "KARAPAPALLI", "KARAKANALLI",
+                            "SAIDAPURA", "MEENAKERA", "BORALA", "MANNAEKHELLI", "CHANGALERA"
+                        ]
+                    }
+                }
+            },
+            "KAMALANAGARA (7)": {
+                code: "07",
+                hoblis: {
+                    "TANAKUSANURA (4)": {
+                        code: "04",
+                        villages: [
+                            "TANAKUSANURA", "BALATA B", "BALATA K", "CHANDORI", "BEDAKUNDA", "HIPPALAGANVA",
+                            "NIDODA", "HALAHALLI", "KOREKALA", "BEMBRA", "LINGADALLIYU", "MUDHOLABI",
+                            "MUDHOLA K", "SANGAMA"
+                        ]
+                    },
+                    "KAMALANAGARA (5)": {
+                        code: "05",
+                        villages: [
+                            "KAMALANAGARA", "TORANA", "DONAGANVA M", "BAVANIBIJALAGANVA", "SAVALI",
+                            "BELAKUNIBHO", "SONALA", "HORANDI", "BALURA K", "MADANURA", "MURGAKE",
+                            "CHANDESHVARA", "KHEDA", "KHATAGANVA", "RANDYALA", "KALAGAPURA", "HULASURAKHEDA",
+                            "DIGGI", "KOTAGYALA", "RAMAPURA", "TAPASHYALA", "BASANALA", "KORIYALA", "HAKYALA",
+                            "HOLA SAMUDRA"
+                        ]
+                    },
+                    "DABAKA (6)": {
+                        code: "06",
+                        villages: [
+                            "DABAKA", "VAGANAGERA", "AKANAPURA", "MALEGANVA", "MUTAKHEDA", "CHONDIMUKHEDA",
+                            "NANDIBIJALAGANVA", "CHIMEGANVA", "HANDIKERA", "CHIKALI U", "GANESHAPURAYU",
+                            "SANGANALA", "DAREGANVA", "MURKI", "GANGANABEEDA"
+                        ]
+                    }
+                }
+            },
+            "HULASURA (8)": {
+                code: "08",
+                hoblis: {
+                    "HULASURA (6)": {
+                        code: "06",
+                        villages: [
+                            "HULASURA", "SOLADABAKA", "TOGALURA", "KADARABADA", "DEVANALA", "HALAHALLI",
+                            "MACHANALA", "GADIGOWNDAGANVA", "MIRKALA", "GUTTI", "BELURA", "GORTABH",
+                            "MACHALAMBA", "GADIRAYAPALLI", "KADEPURA", "LIMBAPURA", "MUSTAPURA", "KOTAMALA"
+                        ]
+                    }
+                }
+            }
+        };
+
+        // ==================== GENERATE VILLAGE CODES (3 letters + sequential two-digit) ====================
+        function generateCodes() {
+            for (let taluk in rawData) {
+                for (let hobli in rawData[taluk].hoblis) {
+                    let villages = rawData[taluk].hoblis[hobli].villages;
+                    let codedVillages = [];
+                    villages.forEach((vname, idx) => {
+                        let prefix = vname.substring(0,3).toUpperCase();
+                        let number = (idx+1).toString().padStart(2,'0');
+                        codedVillages.push({ name: vname, code: prefix+number });
+                    });
+                    rawData[taluk].hoblis[hobli].villages = codedVillages; // replace with objects
+                }
+            }
+        }
+        generateCodes();
+
+        // ==================== STATS ====================
+        function calculateStats() {
+            let taluks = Object.keys(rawData).length;
+            let hoblis = 0, villages = 0;
+            for (let t in rawData) {
+                hoblis += Object.keys(rawData[t].hoblis).length;
+                for (let h in rawData[t].hoblis) {
+                    villages += rawData[t].hoblis[h].villages.length;
+                }
+            }
+            return { taluks, hoblis, villages };
+        }
+        const stats = calculateStats();
+        document.getElementById('statTaluks').innerText = stats.taluks;
+        document.getElementById('statHoblis').innerText = stats.hoblis;
+        document.getElementById('statVillages').innerText = stats.villages;
+
+        // ==================== BUILD SEARCH INDEX ====================
+        let villageIndex = []; // each entry: { villageName, villageCode, talukName, talukCode, hobliName, hobliCode, fullPath }
+        for (let talukKey in rawData) {
+            let talukName = talukKey.replace(/ \(\d+\)/, '');
+            let talukCode = rawData[talukKey].code;
+            for (let hobliKey in rawData[talukKey].hoblis) {
+                let hobliName = hobliKey.replace(/ \(\d+\)/, '');
+                let hobliCode = rawData[talukKey].hoblis[hobliKey].code;
+                for (let v of rawData[talukKey].hoblis[hobliKey].villages) {
+                    villageIndex.push({
+                        villageName: v.name,
+                        villageCode: v.code,
+                        talukName: talukName,
+                        talukCode: talukCode,
+                        hobliName: hobliName,
+                        hobliCode: hobliCode,
+                        fullPath: `${talukName} > ${hobliName} > ${v.name}`
+                    });
+                }
+            }
+        }
+
+        // ==================== SEARCH FUNCTION ====================
+        window.performSearch = function() {
+            let query = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (query === '') {
+                alert('Please enter a village name');
+                return;
+            }
+            let results = villageIndex.filter(item => 
+                item.villageName.toLowerCase().includes(query)
+            );
+            displaySearchResults(results);
+        };
+
+        window.clearSearchInput = function() {
+            document.getElementById('searchInput').value = '';
+            closeSearch();
+        };
+
+        function displaySearchResults(results) {
+            let panel = document.getElementById('searchResultsPanel');
+            let grid = document.getElementById('searchResultsGrid');
+            if (results.length === 0) {
+                grid.innerHTML = '<div class="text-muted p-4 text-center">No villages found</div>';
+            } else {
+                let html = '';
+                results.forEach(r => {
+                    html += `
+                        <div class="result-card" onclick="selectVillageFromSearch('${r.talukName}', '${r.talukCode}', '${r.hobliName}', '${r.hobliCode}', '${r.villageName}', '${r.villageCode}')">
+                            <div class="result-district">District: <span>Bidar</span></div>
+                            <div class="result-path">${r.talukName} > ${r.hobliName}</div>
+                            <div><strong>${r.villageName}</strong></div>
+                            <div class="result-code">${r.villageCode}</div>
+                        </div>
+                    `;
+                });
+                grid.innerHTML = html;
+            }
+            panel.style.display = 'block';
+        }
+
+        window.closeSearch = function() {
+            document.getElementById('searchResultsPanel').style.display = 'none';
+        };
+
+        // Function to select village from search result
+        window.selectVillageFromSearch = function(talukName, talukCode, hobliName, hobliCode, villageName, villageCode) {
+            // Find the taluk key from talukName (matching original key)
+            let talukKey = null;
+            for (let key in rawData) {
+                if (key.replace(/ \(\d+\)/, '') === talukName) {
+                    talukKey = key;
+                    break;
+                }
+            }
+            if (!talukKey) return;
+
+            // Find hobli key
+            let hobliKey = null;
+            for (let hkey in rawData[talukKey].hoblis) {
+                if (hkey.replace(/ \(\d+\)/, '') === hobliName) {
+                    hobliKey = hkey;
+                    break;
+                }
+            }
+            if (!hobliKey) return;
+
+            // Now simulate selection
+            // First, activate taluk
+            let talukCard = Array.from(document.querySelectorAll('.taluk-card')).find(card => 
+                card.querySelector('.taluk-name').innerText === talukName
+            );
+            if (talukCard) {
+                selectTaluk(talukKey, talukCard);
+                setTimeout(() => {
+                    let hobliItems = document.querySelectorAll('.hobli-item');
+                    for (let item of hobliItems) {
+                        if (item.querySelector('.hobli-name span').innerText === hobliName) {
+                            selectHobli(hobliKey, item);
+                            break;
+                        }
+                    }
+                    setTimeout(() => {
+                        let villageItems = document.querySelectorAll('.village-item');
+                        for (let vitem of villageItems) {
+                            if (vitem.querySelector('.village-name span').innerText === villageName) {
+                                selectVillage(villageName, villageCode, vitem);
+                                break;
+                            }
+                        }
+                        closeSearch();
+                        document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+                    }, 300);
+                }, 300);
+            }
+        };
+
+        // ==================== TALUK GRID ====================
+        const talukGrid = document.getElementById('talukGrid');
+        // Professional icons for taluks (Bootstrap Icons)
+        const talukIcons = [
+            'bi-buildings', 'bi-flower1', 'bi-mountain', 'bi-water', 'bi-sun',
+            'bi-tree', 'bi-cloud-sun', 'bi-house-heart'
+        ];
+        Object.keys(rawData).forEach((key, idx) => {
+            let name = key.replace(/ \(\d+\)/, '');
+            let code = rawData[key].code;
+            let card = document.createElement('div');
+            card.className = 'taluk-card';
+            card.innerHTML = `<div class="taluk-icon"><i class="bi ${talukIcons[idx % talukIcons.length]}"></i></div><div class="taluk-name">${name}</div><div class="taluk-code-badge">Code: ${code}</div>`;
+            card.onclick = () => selectTaluk(key, card);
+            talukGrid.appendChild(card);
+        });
+
+        // ==================== STATE ====================
+        let currentTalukKey = null, currentHobliKey = null, selectedVillageObj = null;
+        const hobliPanel = document.getElementById('hobliPanel');
+        const villagePanel = document.getElementById('villagePanel');
+        const welcomePanel = document.getElementById('welcomePanel');
+        const selectionBar = document.getElementById('selectionBar');
+        const formSection = document.getElementById('formSection');
+        const hobliListDiv = document.getElementById('hobliList');
+        const villageListDiv = document.getElementById('villageList');
+        const activeTalukName = document.getElementById('activeTalukName');
+        const activeHobliName = document.getElementById('activeHobliName');
+        const selTaluk = document.getElementById('selTaluk');
+        const selHobli = document.getElementById('selHobli');
+        const selVillage = document.getElementById('selVillage');
+        const selVillageCode = document.getElementById('selVillageCode');
+        const talukNameHidden = document.getElementById('talukName');
+        const talukCodeHidden = document.getElementById('talukCode');
+        const hobliNameHidden = document.getElementById('hobliName');
+        const hobliCodeHidden = document.getElementById('hobliCode');
+        const villageNameHidden = document.getElementById('villageName');
+        const villageCodeHidden = document.getElementById('villageCode');
+        const displayVillageCode = document.getElementById('displayVillageCode');
+
+        window.selectTaluk = function(talukKey, el) {
+            document.querySelectorAll('.taluk-card').forEach(c=>c.classList.remove('active'));
+            el.classList.add('active');
+            currentTalukKey = talukKey;
+            currentHobliKey = null;
+            selectedVillageObj = null;
+            activeTalukName.innerText = talukKey.replace(/ \(\d+\)/, '') + ' (Code: ' + rawData[talukKey].code + ')';
+            hobliPanel.style.display = 'block';
+            villagePanel.style.display = 'none';
+            welcomePanel.style.display = 'none';
+            selectionBar.style.display = 'none';
+            formSection.style.display = 'none';
+
+            let html = '';
+            for (let hkey in rawData[talukKey].hoblis) {
+                let hname = hkey.replace(/ \(\d+\)/, '');
+                let hcode = rawData[talukKey].hoblis[hkey].code;
+                let vcount = rawData[talukKey].hoblis[hkey].villages.length;
+                html += `<div class="hobli-item" onclick="selectHobli('${hkey.replace(/'/g,"\\'")}', this)">
+                    <span class="hobli-name"><i class="bi bi-map"></i> <span>${hname}</span></span>
+                    <span class="badge-count">${vcount}</span>
+                </div>`;
+            }
+            hobliListDiv.innerHTML = html;
+        };
+
+        window.selectHobli = function(hobliKey, element) {
+            document.querySelectorAll('.hobli-item').forEach(c=>c.classList.remove('active'));
+            element.classList.add('active');
+            currentHobliKey = hobliKey;
+            selectedVillageObj = null;
+            activeHobliName.innerText = hobliKey.replace(/ \(\d+\)/, '') + ' (Code: ' + rawData[currentTalukKey].hoblis[hobliKey].code + ')';
+            villagePanel.style.display = 'block';
+            selectionBar.style.display = 'none';
+            formSection.style.display = 'none';
+
+            let villages = rawData[currentTalukKey].hoblis[hobliKey].villages;
+            let grid = '<div class="village-grid">';
+            villages.forEach(v => {
+                grid += `<div class="village-item" onclick="selectVillage('${v.name.replace(/'/g,"\\'")}','${v.code}', this)">
+                    <div class="village-name"><i class="bi bi-dot"></i><span>${v.name}</span></div>
+                    <div class="village-code">${v.code}</div>
+                </div>`;
+            });
+            grid += '</div>';
+            villageListDiv.innerHTML = grid;
+        };
+
+        window.selectVillage = function(vname, vcode, element) {
+            document.querySelectorAll('.village-item').forEach(c=>c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedVillageObj = { name: vname, code: vcode };
+            talukNameHidden.value = currentTalukKey.replace(/ \(\d+\)/, '');
+            talukCodeHidden.value = rawData[currentTalukKey].code;
+            hobliNameHidden.value = currentHobliKey.replace(/ \(\d+\)/, '');
+            hobliCodeHidden.value = rawData[currentTalukKey].hoblis[currentHobliKey].code;
+            villageNameHidden.value = vname;
+            villageCodeHidden.value = vcode;
+            displayVillageCode.value = vcode;
+            selTaluk.innerText = talukNameHidden.value;
+            selHobli.innerText = hobliNameHidden.value;
+            selVillage.innerText = vname;
+            selVillageCode.innerText = vcode;
+            selectionBar.style.display = 'flex';
+            formSection.style.display = 'block';
+            validateForm();
+        };
+
+        // ==================== CLEAR ALL ====================
+        window.clearAll = function() {
+            document.querySelectorAll('.taluk-card').forEach(c=>c.classList.remove('active'));
+            currentTalukKey = null; currentHobliKey = null; selectedVillageObj = null;
+            hobliPanel.style.display = 'none';
+            villagePanel.style.display = 'none';
+            welcomePanel.style.display = 'block';
+            selectionBar.style.display = 'none';
+            formSection.style.display = 'none';
+            document.getElementById('complaintForm').reset();
+            document.querySelectorAll('.form-control, .form-select').forEach(el => el.classList.remove('is-valid','is-invalid'));
+            document.getElementById('mobileHint').innerHTML = '<i class="bi bi-info-circle"></i> 10 digits, start with 6-9';
+            document.getElementById('mobileHint').className = 'hint-text';
+            document.getElementById('appNoHint').innerHTML = '<i class="bi bi-info-circle"></i> For E-Pouthi: 19 digits';
+            document.getElementById('appNoHint').className = 'hint-text';
+            document.getElementById('charCount').innerText = '0/500';
+            document.getElementById('submitBtn').disabled = true;
+            closeSearch();
+            window.scrollTo({top:0,behavior:'smooth'});
+        };
+
+        // ==================== THEME TOGGLE ====================
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const themeIcon = document.getElementById('themeIcon');
+            if (currentTheme === 'dark') {
+                html.removeAttribute('data-theme');
+                themeIcon.className = 'bi bi-sun-fill';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'bi bi-moon-fill';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        (function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').className = 'bi bi-moon-fill';
+            }
+        })();
+
+        // ==================== VALIDATION ====================
+        const vaoName = document.getElementById('vaoName');
+        const vaoMobile = document.getElementById('vaoMobile');
+        const complaintType = document.getElementById('complaintType');
+        const applicationNo = document.getElementById('applicationNo');
+        const ownerName = document.getElementById('ownerName');
+        const status = document.getElementById('status');
+        const surveyNo = document.getElementById('surveyNo');
+        const submitBtn = document.getElementById('submitBtn');
+        const mobileHint = document.getElementById('mobileHint');
+        const appNoHint = document.getElementById('appNoHint');
+        const remarks = document.getElementById('remarks');
+        const charCount = document.getElementById('charCount');
+
+        function validateMobile() {
+            let val = vaoMobile.value.replace(/\D/g,'');
+            vaoMobile.value = val;
+            if (!val) {
+                vaoMobile.classList.remove('is-valid','is-invalid');
+                mobileHint.innerHTML = '<i class="bi bi-info-circle"></i> 10 digits, start with 6-9';
+                mobileHint.className = 'hint-text';
+                return false;
+            }
+            if (val.length===10 && /^[6-9]/.test(val)) {
+                vaoMobile.classList.add('is-valid'); vaoMobile.classList.remove('is-invalid');
+                mobileHint.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Valid';
+                mobileHint.className = 'hint-text valid';
+                return true;
+            } else {
+                vaoMobile.classList.add('is-invalid'); vaoMobile.classList.remove('is-valid');
+                let msg = val.length!==10 ? 'Must be 10 digits' : 'Must start with 6-9';
+                mobileHint.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-danger"></i> '+msg;
+                mobileHint.className = 'hint-text invalid';
+                return false;
+            }
+        }
+        function validateAppNo() {
+            let type = complaintType.value;
+            let val = applicationNo.value.trim();
+            if (type === 'E-Pouthi') {
+                if (/^\d{19}$/.test(val)) {
+                    applicationNo.classList.add('is-valid'); applicationNo.classList.remove('is-invalid');
+                    appNoHint.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Valid E-Pouthi';
+                    appNoHint.className = 'hint-text valid';
+                    return true;
+                } else {
+                    applicationNo.classList.add('is-invalid'); applicationNo.classList.remove('is-valid');
+                    appNoHint.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-danger"></i> Must be 19 digits';
+                    appNoHint.className = 'hint-text invalid';
+                    return false;
+                }
+            } else {
+                if (val) {
+                    applicationNo.classList.add('is-valid'); applicationNo.classList.remove('is-invalid');
+                    appNoHint.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Valid';
+                    appNoHint.className = 'hint-text valid';
+                    return true;
+                } else {
+                    applicationNo.classList.remove('is-valid','is-invalid');
+                    appNoHint.innerHTML = '<i class="bi bi-info-circle"></i> Enter application number';
+                    appNoHint.className = 'hint-text';
+                    return false;
+                }
+            }
+        }
+        function validateForm() {
+            let vaoValid = vaoName.value.trim()!=='';
+            vaoName.classList.toggle('is-valid', vaoValid);
+            vaoName.classList.toggle('is-invalid', !vaoValid && vaoName.value!=='');
+            let mobileValid = validateMobile();
+            let typeValid = complaintType.value!=='';
+            let appValid = validateAppNo();
+            let ownerValid = ownerName.value.trim()!=='';
+            ownerName.classList.toggle('is-valid', ownerValid);
+            ownerName.classList.toggle('is-invalid', !ownerValid && ownerName.value!=='');
+            let statusValid = status.value!=='';
+            status.classList.toggle('is-valid', statusValid);
+            status.classList.toggle('is-invalid', !statusValid && status.value!=='');
+            let surveyValid = surveyNo.value.trim()!=='';
+            surveyNo.classList.toggle('is-valid', surveyValid);
+            surveyNo.classList.toggle('is-invalid', !surveyValid && surveyNo.value!=='');
+            let villageSelected = selectedVillageObj !== null;
+            submitBtn.disabled = !(vaoValid && mobileValid && typeValid && appValid && ownerValid && statusValid && surveyValid && villageSelected);
+        }
+        vaoName.addEventListener('input', validateForm);
+        vaoMobile.addEventListener('input', validateForm);
+        complaintType.addEventListener('change', validateForm);
+        applicationNo.addEventListener('input', validateForm);
+        ownerName.addEventListener('input', validateForm);
+        status.addEventListener('change', validateForm);
+        surveyNo.addEventListener('input', validateForm);
+        remarks.addEventListener('input', function() {
+            let len = this.value.length;
+            charCount.innerText = len + '/500';
+            if (len>500) this.value = this.value.substring(0,500);
+        });
+
+        // ==================== RESET FORM FIELDS (without losing village) ====================
+        window.resetFormFields = function() {
+            document.getElementById('complaintForm').reset();
+            document.querySelectorAll('.form-control, .form-select').forEach(el => el.classList.remove('is-valid','is-invalid'));
+            mobileHint.innerHTML = '<i class="bi bi-info-circle"></i> 10 digits, start with 6-9';
+            mobileHint.className = 'hint-text';
+            appNoHint.innerHTML = '<i class="bi bi-info-circle"></i> For E-Pouthi: 19 digits';
+            appNoHint.className = 'hint-text';
+            charCount.innerText = '0/500';
+            validateForm();
+        };
+
+        // ==================== SUBMIT ====================
+        document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedVillageObj) return Swal.fire('Warning','Select a village first','warning');
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const rand = Math.floor(Math.random()*100000).toString().padStart(5,'0');
+            const complaintNo = `BDR/${year}/${rand}`;
+
+            const formData = {
+                timestamp: now.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
+                complaintNo,
+                taluk: talukNameHidden.value,
+                tq_code: talukCodeHidden.value,
+                hobli: hobliNameHidden.value,
+                hobli_code: hobliCodeHidden.value,
+                village: villageNameHidden.value,
+                village_code: villageCodeHidden.value,
+                vao_name: vaoName.value.trim(),
+                mobile: vaoMobile.value,
+                complaint_type: complaintType.value,
+                application_no: applicationNo.value.trim(),
+                owner_name: ownerName.value.trim(),
+                status: status.value,
+                survey_no: surveyNo.value.trim(),
+                remarks: remarks.value.trim() || 'N/A'
+            };
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            try {
+                // REPLACE WITH YOUR DEPLOYED APPS SCRIPT URL
+                const scriptURL = 'https://script.google.com/macros/s/AKfycbwJVvAWPvlcYH3c-KYM7V-lLKNyrKc7sUKnEl8qpBY88vMRc94_dR4b4hBHE1ulkNN3/exec';
+                await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(formData)
+                });
+                const subs = JSON.parse(localStorage.getItem('bidar_complaints')||'[]');
+                subs.push(formData);
+                localStorage.setItem('bidar_complaints', JSON.stringify(subs));
+
+                document.getElementById('loadingOverlay').style.display = 'none';
+                Swal.fire({ icon:'success', title:'Submitted', html:`Complaint No: <strong>${complaintNo}</strong><br>Village: ${formData.village}`, confirmButtonColor:'#1e3c72' });
+                resetFormFields();
+                vaoName.value = ''; vaoMobile.value = ''; complaintType.value = ''; applicationNo.value = ''; ownerName.value = ''; status.value = ''; surveyNo.value = ''; remarks.value = '';
+                validateForm();
+            } catch (err) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                Swal.fire('Error','Submission failed','error');
+            }
+        });
+    </script>
+</body>
+</html>
